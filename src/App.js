@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
+import heroImage from './hero.png';
 
 const MapPinIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -99,10 +100,27 @@ function App() {
   const [modalProgress, setModalProgress] = useState(0);
   const [modalVolume, setModalVolume] = useState(0.7);
   const [modalIsMuted, setModalIsMuted] = useState(false);
+  const servicesTabsRef = useRef(null);
+
+  const scrollServices = (direction) => {
+    if (servicesTabsRef.current) {
+      const scrollAmount = 200;
+      servicesTabsRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   const [activeServiceId, setActiveServiceId] = useState(0);
+  const [showMobileControls, setShowMobileControls] = useState(false);
+
+  const toggleMobileVideoControls = () => {
+    setShowMobileControls(!showMobileControls);
+  };
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [nearFooter, setNearFooter] = useState(false);
+  const [isAboutExpanded, setIsAboutExpanded] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -545,6 +563,20 @@ function App() {
     }
   };
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+    if (isMobileMenuOpen) setIsAboutExpanded(false);
+    document.body.style.overflow = !isMobileMenuOpen ? 'hidden' : 'visible';
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+    setIsAboutExpanded(false);
+    document.body.style.overflow = 'visible';
+  };
+
   return (
     <div className="App">
       <header className={`header ${scrolled ? 'scrolled' : ''}`}>
@@ -554,35 +586,57 @@ function App() {
               <div className="logo-soco">SOCO</div>
               <div className="logo-montage">MONTAGE</div>
             </div>
-            <div className="header-divider"></div>
-            <div className="contact-info">
+            <div className="header-divider mobile-hidden"></div>
+            <div className="contact-info mobile-hidden">
               <div className="phone-number">(+212) 523 37 07 21</div>
               <div className="online-status">Nous sommes en ligne 24/7</div>
             </div>
           </div>
 
-          <nav className="nav-menu">
-            <a href="#home" className={`nav-link ${activeSection === 'home' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}><span className="nav-number">01.</span> ACCUEIL</a>
-            <div className="nav-item-dropdown">
-              <a href="#about" className={`nav-link ${(activeSection === 'about' || activeSection === 'partners') ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('about'); }}><span className="nav-number">02.</span> QUI SOMMES NOUS</a>
-              <div className="dropdown-menu">
-                <div className="dropdown-item" onClick={() => scrollToSection('about')}>NOTRE HISTOIRE</div>
-                <div className="dropdown-item" onClick={() => scrollToSection('partners')}>NOS PARTENAIRES</div>
+          <button className={`hamburger-btn ${isMobileMenuOpen ? 'active' : ''}`} onClick={toggleMobileMenu} aria-label="Menu">
+            <span className="hamburger-line"></span>
+            <span className="hamburger-line"></span>
+            <span className="hamburger-line"></span>
+          </button>
+
+          <nav className={`nav-menu ${isMobileMenuOpen ? 'open' : ''}`}>
+            <a href="#home" className={`nav-link ${activeSection === 'home' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('home'); closeMobileMenu(); }}><span className="nav-number">01.</span> ACCUEIL</a>
+            <div className={`nav-item-dropdown ${isAboutExpanded ? 'expanded' : ''}`}>
+              <a
+                href="#about"
+                className={`nav-link ${(activeSection === 'about' || activeSection === 'partners') ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (window.innerWidth <= 992) {
+                    setIsAboutExpanded(!isAboutExpanded);
+                  } else {
+                    scrollToSection('about');
+                    closeMobileMenu();
+                  }
+                }}
+              >
+                <span className="nav-number">02.</span> QUI SOMMES NOUS
+              </a>
+              <div className={`dropdown-menu ${isAboutExpanded ? 'mobile-visible' : ''}`}>
+                <div className="dropdown-item" onClick={() => { scrollToSection('about'); closeMobileMenu(); }}>NOTRE HISTOIRE</div>
+                <div className="dropdown-item" onClick={() => { scrollToSection('partners'); closeMobileMenu(); }}>NOS PARTENAIRES</div>
               </div>
             </div>
-            <a href="#services" className={`nav-link ${activeSection === 'services' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('services'); }}><span className="nav-number">03.</span> NOS SERVICES</a>
+            <a href="#services" className={`nav-link ${activeSection === 'services' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('services'); closeMobileMenu(); }}><span className="nav-number">03.</span> NOS SERVICES</a>
             <div className="nav-item-dropdown">
-              <a href="#projects" className={`nav-link ${activeSection === 'projects' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}><span className="nav-number">04.</span> NOS PROJECTS</a>
-              <div className="dropdown-menu project-dropdown">
+              <a href="#projects" className={`nav-link ${activeSection === 'projects' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('projects'); closeMobileMenu(); }}><span className="nav-number">04.</span> NOS PROJECTS</a>
+              <div className="dropdown-menu project-dropdown desktop-only-dropdown">
                 {projectsList.map((project, index) => (
-                  <div key={project.id} className="dropdown-item" onClick={() => scrollToProject(project.id, index)}>
+                  <div key={project.id} className="dropdown-item" onClick={() => { scrollToProject(project.id, index); closeMobileMenu(); }}>
                     {project.title}
                   </div>
                 ))}
               </div>
             </div>
-            <a href="#jobs" className={`nav-link ${activeSection === 'jobs' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('jobs'); }}><span className="nav-number">05.</span> NOUS REJOINDRE</a>
+            <a href="#jobs" className={`nav-link ${activeSection === 'jobs' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); scrollToSection('jobs'); closeMobileMenu(); }}><span className="nav-number">05.</span> NOUS REJOINDRE</a>
           </nav>
+
+          <div className={`mobile-menu-overlay ${isMobileMenuOpen ? 'active' : ''}`} onClick={toggleMobileMenu}></div>
         </div>
       </header>
 
@@ -604,7 +658,7 @@ function App() {
               </div>
 
               <div className="hero-image-container reveal reveal-right">
-                <img src="/hero.png" alt="Industrial Construction" className="hero-img" />
+                <img src={heroImage} alt="Industrial Construction" className="hero-img" />
               </div>
             </div>
           </section>
@@ -630,19 +684,19 @@ function App() {
                 </div>
                 <div className="history-right reveal reveal-right">
                   <div className="history-video-container">
-                    <div className={`custom-video-wrapper ${isPlaying ? 'playing' : 'paused'}`}>
+                    <div className={`custom-video-wrapper ${isPlaying ? 'playing' : 'paused'} ${showMobileControls ? 'show-controls' : ''}`}>
                       <video
                         ref={videoRef}
                         className="history-video"
                         onTimeUpdate={handleTimeUpdate}
-                        onClick={togglePlay}
+                        onClick={(e) => { togglePlay(); toggleMobileVideoControls(); }}
                         loop
                         playsInline
                       >
                         <source src="/assets/SOCOMONTAGE_ video.mp4" type="video/mp4" />
                       </video>
 
-                      <div className="video-overlay" onClick={togglePlay}>
+                      <div className="video-overlay" onClick={(e) => { togglePlay(); toggleMobileVideoControls(); }}>
                         <div className="play-button-central">
                           {isPlaying ? (
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
@@ -746,16 +800,26 @@ function App() {
                 <div className="title-line"></div>
               </div>
               <div className="services-content-wrapper reveal reveal-up reveal-delay-1">
-                <div className="services-tabs">
-                  {servicesList.map((service, index) => (
-                    <button
-                      key={service.id}
-                      className={`service-tab-btn ${activeServiceId === index ? 'active' : ''}`}
-                      onClick={() => setActiveServiceId(index)}
-                    >
-                      {service.title}
+                <div className="services-tabs-container">
+                  <div className="services-tabs" ref={servicesTabsRef}>
+                    {servicesList.map((service, index) => (
+                      <button
+                        key={service.id}
+                        className={`service-tab-btn ${activeServiceId === index ? 'active' : ''}`}
+                        onClick={() => setActiveServiceId(index)}
+                      >
+                        {service.title}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="services-scroll-controls">
+                    <button className="scroll-ctrl-btn" onClick={() => scrollServices('left')}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
                     </button>
-                  ))}
+                    <button className="scroll-ctrl-btn" onClick={() => scrollServices('right')}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                    </button>
+                  </div>
                 </div>
                 <div className="services-display-area">
                   <div className="service-detail fade-in-key" key={activeServiceId}>
@@ -947,8 +1011,8 @@ function App() {
                   </p>
                   <div className="quote-info-items">
                     <div className="quote-info-item">
-                      <span className="quote-info-label">Opportunités :</span>
-                      <span className="quote-info-value">Ingénierie, Technique, Chantier</span>
+                      <span className="quote-info-label">Opportunité :</span>
+                      <span className="quote-info-value">Ingénierie, Technique.</span>
                     </div>
                     <div className="quote-info-item">
                       <span className="quote-info-label">Culture :</span>
@@ -1043,7 +1107,13 @@ function App() {
           <div className="footer-bottom-divider"></div>
 
           <div className="footer-bottom">
-            <p>Designé & Développé par: Rafiki Aymane | <a href="https://rafiki-aymane-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" className="footer-credit-link">https://rafiki-aymane-portfolio.vercel.app/</a></p>
+            <p>
+              <span className="credit-label">Designé & Développé par:</span>
+              <span className="credit-name">Rafiki Aymane</span>
+              <a href="https://rafiki-aymane-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" className="footer-credit-link">
+                rafiki-aymane-portfolio.app
+              </a>
+            </p>
           </div>
         </div>
       </footer>
