@@ -5,12 +5,13 @@ const QHSE = () => {
     return (
         <section className="qhse-section" id="qhse">
             <div className="container">
+                <SectionTitle title="POLITIQUE QHSE" centered={true} />
                 <div className="qhse-grid">
                     <div className="qhse-left reveal reveal-left">
-                        <img src="https://socomontage.ma/wp-content/uploads/2024/03/QHSE.jpg" alt="QHSE Policy" className="qhse-img" />
+                        <img src="/assets/QHSE-FRENCH-480x340.jpg.webp" alt="QHSE Policy" className="qhse-img" />
                     </div>
                     <div className="qhse-right reveal reveal-right">
-                        <SectionTitle title="POLITIQUE QHSE" />
+
                         <div className="qhse-content">
                             <p className="qhse-text">
                                 La santé et la sécurité au travail, ainsi que la protection de l'environnement, Sont au cœur de nos préoccupations. Notre politique QHSE vise l'excellence Opérationnelle à travers :

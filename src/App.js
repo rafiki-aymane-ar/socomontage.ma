@@ -54,9 +54,8 @@ function App() {
         <QHSE />
         <Quote />
         <Jobs />
+        <Sidebars scrollToSection={scrollToSection} />
       </main>
-
-      <Sidebars scrollToSection={scrollToSection} />
 
       <Footer scrollToSection={scrollToSection} />
 

@@ -82,6 +82,12 @@ body {
   background-color: #ffffff;
 }
 
+main {
+  position: relative;
+  width: 100%;
+  /* Ensure main takes full width */
+}
+
 /* Header */
 .header {
   padding: 15px 50px;

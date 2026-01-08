@@ -10,6 +10,16 @@ const Projects = () => {
 
     const displayedProjects = showAllProjects ? projectsList : projectsList.slice(0, 4);
 
+    const handleToggleProjects = () => {
+        if (showAllProjects) {
+            const projectsSection = document.getElementById('projects');
+            if (projectsSection) {
+                projectsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        dispatch(setShowAllProjects(!showAllProjects));
+    };
+
     return (
         <section className="projects-section" id="projects">
             <div className="container">
@@ -43,10 +53,13 @@ const Projects = () => {
                     ))}
                 </div>
 
-                {!showAllProjects && projectsList.length > 4 && (
-                    <div className="show-more-container reveal reveal-up">
-                        <button className="btn btn-filled show-more-btn" onClick={() => dispatch(setShowAllProjects(true))}>
-                            VOIR PLUS DE PROJETS
+                {projectsList.length > 4 && (
+                    <div className="show-more-container reveal reveal-up" style={{ textAlign: 'center', marginTop: '40px' }}>
+                        <button
+                            className="btn btn-filled show-more-btn"
+                            onClick={handleToggleProjects}
+                        >
+                            {showAllProjects ? 'VOIR MOINS' : 'VOIR PLUS DE PROJETS'}
                         </button>
                     </div>
                 )}

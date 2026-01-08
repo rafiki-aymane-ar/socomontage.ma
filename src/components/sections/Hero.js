@@ -5,7 +5,7 @@ const Hero = ({ scrollToSection }) => {
     return (
         <section className="hero-section" id="home">
             <div className="container hero-container">
-                <div className="hero-content reveal reveal-left">
+                <div className="hero-content">
                     <h1 className="hero-title">
                         Votre <span className="text-highlight">partenaire</span> en construction métallique et montage industriel
                     </h1>
@@ -18,7 +18,7 @@ const Hero = ({ scrollToSection }) => {
                     </div>
                 </div>
 
-                <div className="hero-image-container reveal reveal-right">
+                <div className="hero-image-container">
                     <img src={heroImage} alt="Industrial Construction" className="hero-img" />
                 </div>
             </div>
